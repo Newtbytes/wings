@@ -193,6 +193,7 @@ fn handle_git_info() {
         .unwrap_or(false);
 
     let mut git_hash = "unknown".to_string();
+    let mut git_branch = "unknown".to_string();
 
     if is_git_repo {
         println!("cargo:rerun-if-changed=../.git/HEAD");
@@ -202,10 +203,9 @@ fn handle_git_info() {
         {
             let head_ref = head.trim_start_matches("ref: ").trim();
             println!("cargo:rerun-if-changed=../.git/{head_ref}");
-            println!(
-                "cargo:rustc-env=CARGO_GIT_BRANCH={}",
-                head_ref.rsplit('/').next().unwrap_or("unknown")
-            );
+            if let Some(branch) = head_ref.rsplit('/').next() {
+                git_branch = branch.to_string();
+            }
         } else {
             println!("cargo:rustc-env=CARGO_GIT_BRANCH=unknown");
         }
@@ -220,6 +220,7 @@ fn handle_git_info() {
         }
     }
     println!("cargo:rustc-env=CARGO_GIT_COMMIT={git_hash}");
+    println!("cargo:rustc-env=CARGO_GIT_BRANCH={git_branch}");
 }
 
 fn handle_seccomp() {
